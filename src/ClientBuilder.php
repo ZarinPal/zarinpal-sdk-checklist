@@ -17,21 +17,23 @@ use Psr\Http\Message\StreamFactoryInterface;
 final class ClientBuilder
 {
     private ClientInterface $httpClient;
-    private RequestFactoryInterface $requestFactoryInterface;
-    private StreamFactoryInterface $streamFactoryInterface;
+    private RequestFactoryInterface $requestFactory;
+    private StreamFactoryInterface $streamFactory;
 
+    /**
+     * @var Plugin[]
+     */
     private array $plugins = [];
 
     public function __construct(
         int $timeout = 30,
-        ClientInterface $httpClient = null,
-        RequestFactoryInterface $requestFactoryInterface = null,
-        StreamFactoryInterface $streamFactoryInterface = null
-    )
-    {
+        ?ClientInterface $httpClient = null,
+        ?RequestFactoryInterface $requestFactory = null,
+        ?StreamFactoryInterface $streamFactory = null
+    ) {
         $responseFactory = Psr17FactoryDiscovery::findResponseFactory();
 
-        $this->httpClient = $httpClient ?: new CurlClient(
+        $this->httpClient = $httpClient ?? new CurlClient(
             $responseFactory,
             Psr17FactoryDiscovery::findStreamFactory(),
             [
@@ -40,8 +42,8 @@ final class ClientBuilder
             ]
         );
 
-        $this->requestFactoryInterface = $requestFactoryInterface ?: Psr17FactoryDiscovery::findRequestFactory();
-        $this->streamFactoryInterface = $streamFactoryInterface ?: Psr17FactoryDiscovery::findStreamFactory();
+        $this->requestFactory = $requestFactory ?? Psr17FactoryDiscovery::findRequestFactory();
+        $this->streamFactory = $streamFactory ?? Psr17FactoryDiscovery::findStreamFactory();
     }
 
     public function addPlugin(Plugin $plugin): void
@@ -51,12 +53,15 @@ final class ClientBuilder
 
     public function getHttpClient(): HttpMethodsClientInterface
     {
-        $pluginClient = (new PluginClientFactory())->createClient($this->httpClient, $this->plugins);
+        $pluginClient = (new PluginClientFactory())->createClient(
+            $this->httpClient,
+            $this->plugins
+        );
 
         return new HttpMethodsClient(
             $pluginClient,
-            $this->requestFactoryInterface,
-            $this->streamFactoryInterface
+            $this->requestFactory,
+            $this->streamFactory
         );
     }
 }
