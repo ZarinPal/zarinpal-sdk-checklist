@@ -11,13 +11,14 @@ use ZarinPal\Sdk\Options;
 
 class TransactionServiceTest extends BaseTestCase
 {
-    private $transactionService;
+    private TransactionService $transactionService;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $clientBuilder = new ClientBuilder();
+
         $options = new Options([
             'client_builder' => $clientBuilder,
             'access_token' => 'your_access_token',
@@ -31,12 +32,12 @@ class TransactionServiceTest extends BaseTestCase
                 'status' => 'PAID',
                 'amount' => 10000,
                 'description' => 'Test transaction',
-                'created_at' => '2024-08-25T15:00:00+03:30'
-            ])
+                'created_at' => '2024-08-25T15:00:00+03:30',
+            ]),
         ]);
     }
 
-    public function testGetTransactions()
+    public function testGetTransactions(): void
     {
         $transactionRequest = new TransactionListRequest();
         $transactionRequest->terminalId = '238';
@@ -50,3 +51,4 @@ class TransactionServiceTest extends BaseTestCase
         $this->assertEquals('Test transaction', $transactions[0]->description);
     }
 }
+ 
