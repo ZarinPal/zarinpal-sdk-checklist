@@ -22,7 +22,9 @@ final class Validator
     public static function validateAuthority(string $authority): void
     {
         if (!preg_match('/^[AS][0-9a-zA-Z]{35}$/', $authority)) {
-            throw new InvalidArgumentException('Invalid authority format. It should be a string starting with "A" or "S" followed by 35 alphanumeric characters.');
+            throw new InvalidArgumentException(
+                'Invalid authority format. It should be a string starting with "A" or "S" followed by 35 alphanumeric characters.'
+            );
         }
     }
 
@@ -36,7 +38,9 @@ final class Validator
     public static function validateCallbackUrl(string $callback_url): void
     {
         if (!preg_match('/^https?:\/\/.*/', $callback_url)) {
-            throw new InvalidArgumentException('Invalid callback URL format. It should start with http:// or https://.');
+            throw new InvalidArgumentException(
+                'Invalid callback URL format. It should start with http:// or https://.'
+            );
         }
     }
 
@@ -57,8 +61,10 @@ final class Validator
     public static function validateCurrency(?string $currency): void
     {
         $validCurrencies = ['IRR', 'IRT'];
-        if ($currency !== null && !in_array($currency, $validCurrencies)) {
-            throw new InvalidArgumentException('Invalid currency format. Allowed values are "IRR" or "IRT".');
+        if ($currency !== null && !in_array($currency, $validCurrencies, true)) {
+            throw new InvalidArgumentException(
+                'Invalid currency format. Allowed values are "IRR" or "IRT".'
+            );
         }
     }
 
@@ -73,7 +79,9 @@ final class Validator
                     throw new InvalidArgumentException('Wage amount must be greater than zero.');
                 }
                 if (!isset($wage['description']) || strlen($wage['description']) > 255) {
-                    throw new InvalidArgumentException('Wage description must be provided and less than 255 characters.');
+                    throw new InvalidArgumentException(
+                        'Wage description must be provided and less than 255 characters.'
+                    );
                 }
             }
         }
@@ -90,7 +98,7 @@ final class Validator
     {
         if ($filter !== null) {
             $validFilters = ['PAID', 'VERIFIED', 'TRASH', 'ACTIVE', 'REFUNDED'];
-            if (!in_array($filter, $validFilters)) {
+            if (!in_array($filter, $validFilters, true)) {
                 throw new InvalidArgumentException('Invalid filter value.');
             }
         }
@@ -113,7 +121,9 @@ final class Validator
     public static function validateCardPan(?string $cardPan): void
     {
         if ($cardPan !== null && !preg_match('/^[0-9]{16}$/', $cardPan)) {
-            throw new InvalidArgumentException('Invalid card PAN format. It should be a 16-digit number.');
+            throw new InvalidArgumentException(
+                'Invalid card PAN format. It should be a 16-digit number.'
+            );
         }
     }
 
@@ -127,8 +137,10 @@ final class Validator
     public static function validateMethod(string $method): void
     {
         $validMethods = ['PAYA', 'CARD'];
-        if (!in_array($method, $validMethods)) {
-            throw new InvalidArgumentException('Invalid method. Allowed values are "PAYA" or "CARD".');
+        if (!in_array($method, $validMethods, true)) {
+            throw new InvalidArgumentException(
+                'Invalid method. Allowed values are "PAYA" or "CARD".'
+            );
         }
     }
 
@@ -140,8 +152,12 @@ final class Validator
             'SUSPICIOUS_TRANSACTION',
             'OTHER'
         ];
-        if (!in_array($reason, $validReasons)) {
-            throw new InvalidArgumentException('Invalid reason. Allowed values are "CUSTOMER_REQUEST", "DUPLICATE_TRANSACTION", "SUSPICIOUS_TRANSACTION", or "OTHER".');
+
+        if (!in_array($reason, $validReasons, true)) {
+            throw new InvalidArgumentException(
+                'Invalid reason. Allowed values are "CUSTOMER_REQUEST", "DUPLICATE_TRANSACTION", "SUSPICIOUS_TRANSACTION", or "OTHER".'
+            );
         }
     }
 }
+ 
