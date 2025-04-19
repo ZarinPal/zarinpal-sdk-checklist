@@ -10,11 +10,7 @@ class UnverifiedRequest
 {
     use Fillable;
 
-    /**
-     * The merchant identifier.
-     *
-     * @var string|null
-     */
+    /** @var string|null */
     public ?string $merchantId = null;
 
     /**
