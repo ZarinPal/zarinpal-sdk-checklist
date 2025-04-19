@@ -4,16 +4,35 @@ namespace ZarinPal\Sdk\HttpClient\Exception;
 
 class PaymentGatewayException extends ResponseException
 {
-    private ?array $validationErrors;
+    /**
+     * The validation errors returned from the response.
+     *
+     * @var array|null
+     */
+    private ?array $validationErrors = null;
 
-    public function __construct($errors)
+    /**
+     * Create a new PaymentGatewayException instance.
+     *
+     * @param array $errors The error response containing message, code, and validations.
+     */
+    public function __construct(array $errors)
     {
-        $this->validationErrors = $errors['validations'];
-        parent::__construct($errors['message'], $errors['code'], null);
+        $this->validationErrors = $errors['validations'] ?? null;
+
+        parent::__construct(
+            $errors['message'] ?? 'Unknown error occurred.',
+            $errors['code'] ?? 0,
+            null
+        );
     }
 
-
-    final public function getValidationErrors(): array
+    /**
+     * Get validation errors if available.
+     *
+     * @return array|null The array of validation errors or null.
+     */
+    final public function getValidationErrors(): ?array
     {
         return $this->validationErrors;
     }
