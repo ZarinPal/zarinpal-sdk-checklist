@@ -8,8 +8,8 @@ use Http\Mock\Client as MockClient;
 
 class BaseTestCase extends TestCase
 {
-    protected $mockClient;
-    protected $options;
+    protected MockClient $mockClient;
+    protected Options $options;
 
     protected function setUp(): void
     {
@@ -18,7 +18,7 @@ class BaseTestCase extends TestCase
         $this->mockClient = new MockClient();
         $this->options = new Options([
             'access_token' => 'mock-access-token',
-            'merchant_id' => '67887a6d-e2f8-4de2-86b1-8db27bc171b5',
+            'merchant_id'  => '67887a6d-e2f8-4de2-86b1-8db27bc171b5',
         ]);
     }
 
