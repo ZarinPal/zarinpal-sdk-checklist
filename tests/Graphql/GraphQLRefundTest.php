@@ -11,7 +11,7 @@ use ZarinPal\Sdk\Endpoint\GraphQL\ResponseTypes\RefundResponse;
 
 class GraphQLRefundTest extends BaseTestCase
 {
-    private $refundService;
+    private RefundService $refundService;
 
     protected function setUp(): void
     {
@@ -21,28 +21,28 @@ class GraphQLRefundTest extends BaseTestCase
 
         $options = new Options([
             'client_builder' => $clientBuilder,
-            'access_token' => 'your_access_token',
+            'access_token'    => 'your_access_token',
         ]);
 
         $this->refundService = new RefundService($clientBuilder, $options);
     }
 
-    public function testRefund()
+    public function testRefund(): void
     {
         $refundRequest = new RefundRequest();
-        $refundRequest->sessionId = '385404539';
-        $refundRequest->amount = 20000;
+        $refundRequest->sessionId   = '385404539';
+        $refundRequest->amount      = 20000;
         $refundRequest->description = 'Test Refund';
 
         $mockResponse = new RefundResponse([
-            'id' => '1234567890',
+            'id'          => '1234567890',
             'terminal_id' => '238',
-            'amount' => 20000,
-            'timeline' => [
+            'amount'      => 20000,
+            'timeline'    => [
                 'refund_amount' => 20000,
-                'refund_time' => '2024-08-25T15:00:00+03:30',
-                'refund_status' => 'PENDING'
-            ]
+                'refund_time'   => '2024-08-25T15:00:00+03:30',
+                'refund_status' => 'PENDING',
+            ],
         ]);
 
         $refundServiceMock = $this->createMock(RefundService::class);
@@ -55,3 +55,4 @@ class GraphQLRefundTest extends BaseTestCase
         $this->assertArrayHasKey('refund_status', $response->timeline);
     }
 }
+ 
