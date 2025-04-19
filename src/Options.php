@@ -24,14 +24,14 @@ final class Options
     private function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'client_builder' => new ClientBuilder(),
-            'uri_factory' => Psr17FactoryDiscovery::findUriFactory(),
-            'base_url' => $this->arrayGet(getenv(), 'ZARINPAL_BASE_URL', 'https://payment.zarinpal.com'),
-            'sandbox_base_url' => $this->arrayGet(getenv(), 'ZARINPAL_SANDBOX_BASE_URL', 'https://sandbox.zarinpal.com'),
-            'merchant_id' => $this->arrayGet(getenv(), 'ZARINPAL_MERCHANT_KEY', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'),
-            'graphql_url' => $this->arrayGet(getenv(), 'ZARINPAL_GRAPHQL_URL', 'https://next.zarinpal.com/api/v4/graphql/'),
-            'access_token' => $this->arrayGet(getenv(), 'ZARINPAL_ACCESS_TOKEN', ''),
-            'sandbox' => $this->arrayGet(getenv(), 'ZARINPAL_SANDBOX', 'false') === 'true',
+            'client_builder'      => new ClientBuilder(),
+            'uri_factory'         => Psr17FactoryDiscovery::findUriFactory(),
+            'base_url'            => $this->arrayGet(getenv(), 'ZARINPAL_BASE_URL', 'https://payment.zarinpal.com'),
+            'sandbox_base_url'    => $this->arrayGet(getenv(), 'ZARINPAL_SANDBOX_BASE_URL', 'https://sandbox.zarinpal.com'),
+            'merchant_id'         => $this->arrayGet(getenv(), 'ZARINPAL_MERCHANT_KEY', 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'),
+            'graphql_url'         => $this->arrayGet(getenv(), 'ZARINPAL_GRAPHQL_URL', 'https://next.zarinpal.com/api/v4/graphql/'),
+            'access_token'        => $this->arrayGet(getenv(), 'ZARINPAL_ACCESS_TOKEN', ''),
+            'sandbox'             => $this->arrayGet(getenv(), 'ZARINPAL_SANDBOX', 'false') === 'true',
         ]);
 
         $resolver->setAllowedTypes('client_builder', ClientBuilder::class);
@@ -46,11 +46,9 @@ final class Options
 
     private function arrayGet(array $array, string $key, ?string $default = null): ?string
     {
-        if (array_key_exists($key, $array) && $array[$key] !== '') {
-            return $array[$key];
-        }
-
-        return $default;
+        return (array_key_exists($key, $array) && $array[$key] !== '')
+            ? $array[$key]
+            : $default;
     }
 
     public function getClientBuilder(): ClientBuilder
@@ -60,7 +58,10 @@ final class Options
 
     public function getBaseUrl(): UriInterface
     {
-        $url = $this->options['sandbox'] ? $this->options['sandbox_base_url'] : $this->options['base_url'];
+        $url = $this->options['sandbox']
+            ? $this->options['sandbox_base_url']
+            : $this->options['base_url'];
+
         return $this->getUriFactory()->createUri($url);
     }
 
