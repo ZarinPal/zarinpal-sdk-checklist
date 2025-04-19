@@ -15,28 +15,31 @@ final class ZarinPal
     private Options $options;
     private HttpMethodsClientInterface $httpClient;
 
-    public const USER_AGENT = 'ZarinPalSdk/v.1.0 (php ' . PHP_VERSION . ')';
+    public const USER_AGENT = 'ZarinPalSdk/v1.0 (PHP ' . PHP_VERSION . ')';
 
-    public function __construct(Options $options = null)
+    public function __construct(?Options $options = null)
     {
         $this->options = $options ?? new Options();
         $this->clientBuilder = $this->options->getClientBuilder();
-        $this->clientBuilder->addPlugin(new BaseUriPlugin($this->options->getBaseUrl()));
-        $this->clientBuilder->addPlugin(
-            new HeaderDefaultsPlugin(
-                [
-                    'User-Agent' => self::USER_AGENT,
-                    'Content-Type' => 'application/json',
-                    'Accept' => 'application/json',
-                ]
-            )
-        );
+
+        $this->initializePlugins();
+
         $this->httpClient = $this->clientBuilder->getHttpClient();
     }
 
-    private function getClassName(): string
+    private function initializePlugins(): void
     {
-        return basename(str_replace('\\', '/', __CLASS__));
+        $this->clientBuilder->addPlugin(
+            new BaseUriPlugin($this->options->getBaseUrl())
+        );
+
+        $this->clientBuilder->addPlugin(
+            new HeaderDefaultsPlugin([
+                'User-Agent' => self::USER_AGENT,
+                'Content-Type' => 'application/json',
+                'Accept' => 'application/json',
+            ])
+        );
     }
 
     public function getOptions(): Options
@@ -51,12 +54,18 @@ final class ZarinPal
 
     public function transactionService(): TransactionService
     {
-        return new TransactionService($this->clientBuilder, $this->options);
+        return new TransactionService(
+            $this->clientBuilder,
+            $this->options
+        );
     }
 
     public function refundService(): RefundService
     {
-        return new RefundService($this->clientBuilder, $this->options);
+        return new RefundService(
+            $this->clientBuilder,
+            $this->options
+        );
     }
 
     public function getMerchantId(): string
@@ -72,5 +81,10 @@ final class ZarinPal
     public function setHttpClient(HttpMethodsClientInterface $client): void
     {
         $this->httpClient = $client;
+    }
+
+    private function getClassName(): string
+    {
+        return basename(str_replace('\\', '/', __CLASS__));
     }
 }
