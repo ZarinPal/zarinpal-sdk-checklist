@@ -16,12 +16,13 @@ use ZarinPal\Sdk\Endpoint\PaymentGateway\RequestTypes\InquiryRequest;
 
 class PaymentGatewayTest extends BaseTestCase
 {
-    private $gateway;
-    private $clientMock;
+    private PaymentGateway $gateway;
+    private HttpMethodsClientInterface $clientMock;
 
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->clientMock = $this->createMock(HttpMethodsClientInterface::class);
 
         $zarinpal = new ZarinPal($this->getOptions());
@@ -30,7 +31,7 @@ class PaymentGatewayTest extends BaseTestCase
         $this->gateway = new PaymentGateway($zarinpal);
     }
 
-    private function createMockResponse($body, $statusCode = 200)
+    private function createMockResponse(array $body, int $statusCode = 200): ResponseInterface
     {
         $stream = $this->createMock(StreamInterface::class);
         $stream->method('getContents')->willReturn(json_encode($body));
@@ -42,13 +43,13 @@ class PaymentGatewayTest extends BaseTestCase
         return $response;
     }
 
-    public function testRequest()
+    public function testRequest(): void
     {
         $responseBody = [
             'data' => [
                 'authority' => 'A0000000000000000000000000012b4A6',
             ],
-            'errors' => []
+            'errors' => [],
         ];
 
         $this->clientMock->expects($this->once())
@@ -63,17 +64,18 @@ class PaymentGatewayTest extends BaseTestCase
         $request->email = 'test@example.com';
 
         $response = $this->gateway->request($request);
+
         $this->assertEquals('A0000000000000000000000000012b4A6', $response->authority);
     }
 
-    public function testVerify()
+    public function testVerify(): void
     {
         $responseBody = [
             'data' => [
                 'code' => 100,
                 'ref_id' => '1234567890',
             ],
-            'errors' => []
+            'errors' => [],
         ];
 
         $this->clientMock->expects($this->once())
@@ -85,10 +87,11 @@ class PaymentGatewayTest extends BaseTestCase
         $verify->authority = 'A000000000000000000000000000ydq5y838';
 
         $response = $this->gateway->verify($verify);
+
         $this->assertEquals(100, $response->code);
     }
 
-    public function testUnverified()
+    public function testUnverified(): void
     {
         $responseBody = [
             'data' => [
@@ -100,18 +103,18 @@ class PaymentGatewayTest extends BaseTestCase
                         'amount' => 50000,
                         'callback_url' => 'https://example.com/callback',
                         'referer' => 'https://example.com/referer',
-                        'date' => '2024-09-22 10:00:00'
+                        'date' => '2024-09-22 10:00:00',
                     ],
                     [
                         'authority' => 'A000000000000000000000000000ydq5y839',
                         'amount' => 75000,
                         'callback_url' => 'https://example.com/callback2',
                         'referer' => 'https://example.com/referer2',
-                        'date' => '2024-09-22 12:00:00'
+                        'date' => '2024-09-22 12:00:00',
                     ],
                 ],
             ],
-            'errors' => []
+            'errors' => [],
         ];
 
         $this->clientMock->expects($this->once())
@@ -123,23 +126,25 @@ class PaymentGatewayTest extends BaseTestCase
 
         $this->assertEquals(100, $response->code);
         $this->assertCount(2, $response->authorities);
+
         $this->assertEquals('A000000000000000000000000000ydq5y838', $response->authorities[0]['authority']);
         $this->assertEquals(50000, $response->authorities[0]['amount']);
         $this->assertEquals('https://example.com/callback', $response->authorities[0]['callback_url']);
         $this->assertEquals('2024-09-22 10:00:00', $response->authorities[0]['date']);
+
         $this->assertEquals('A000000000000000000000000000ydq5y839', $response->authorities[1]['authority']);
         $this->assertEquals(75000, $response->authorities[1]['amount']);
         $this->assertEquals('https://example.com/callback2', $response->authorities[1]['callback_url']);
         $this->assertEquals('2024-09-22 12:00:00', $response->authorities[1]['date']);
     }
 
-    public function testReverse()
+    public function testReverse(): void
     {
         $responseBody = [
             'data' => [
                 'status' => 'Success',
             ],
-            'errors' => []
+            'errors' => [],
         ];
 
         $this->clientMock->expects($this->once())
@@ -150,16 +155,17 @@ class PaymentGatewayTest extends BaseTestCase
         $reverseRequest->authority = 'A000000000000000000000000000ydq5y838';
 
         $response = $this->gateway->reverse($reverseRequest);
+
         $this->assertEquals('Success', $response->status);
     }
 
-    public function testInquiry()
+    public function testInquiry(): void
     {
         $responseBody = [
             'data' => [
                 'amount' => 15000,
             ],
-            'errors' => []
+            'errors' => [],
         ];
 
         $this->clientMock->expects($this->once())
@@ -170,6 +176,8 @@ class PaymentGatewayTest extends BaseTestCase
         $inquiryRequest->authority = 'A000000000000000000000000000ydq5y838';
 
         $response = $this->gateway->inquiry($inquiryRequest);
+
         $this->assertEquals(15000, $response->amount);
     }
 }
+ 
