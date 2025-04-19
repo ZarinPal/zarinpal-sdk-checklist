@@ -10,14 +10,27 @@ class UnverifiedRequest
 {
     use Fillable;
 
+    /**
+     * The merchant identifier.
+     *
+     * @var string|null
+     */
     public ?string $merchantId = null;
 
+    /**
+     * Validate the request parameters.
+     *
+     * @return void
+     */
     public function validate(): void
     {
         Validator::validateMerchantId($this->merchantId);
     }
 
     /**
+     * Convert the request data into a JSON-encoded string.
+     *
+     * @return string
      * @throws JsonException
      */
     final public function toString(): string
@@ -25,7 +38,7 @@ class UnverifiedRequest
         $this->validate();
 
         return json_encode([
-            "merchant_id" => $this->merchantId,
+            'merchant_id' => $this->merchantId,
         ], JSON_THROW_ON_ERROR);
     }
 }
