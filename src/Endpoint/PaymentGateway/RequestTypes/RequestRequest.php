@@ -10,15 +10,34 @@ class RequestRequest
 {
     use Fillable;
 
+    /** @var string|null */
     public ?string $merchantId = null;
+
+    /** @var int */
     public int $amount;
+
+    /** @var string */
     public string $description;
+
+    /** @var string */
     public string $callback_url;
+
+    /** @var string|null */
     public ?string $mobile = null;
+
+    /** @var string|null */
     public ?string $email = null;
+
+    /** @var string|null */
     public ?string $referrer_id = null;
+
+    /** @var string|null */
     public ?string $currency = null;
+
+    /** @var array|null */
     public ?array $wages = null;
+
+    /** @var string|null */
     public ?string $cardPan = null;
 
     public function validate(): void
@@ -38,26 +57,26 @@ class RequestRequest
         $this->validate();
 
         $data = [
-            "merchant_id" => $this->merchantId,
-            "amount" => $this->amount,
-            "callback_url" => $this->callback_url,
-            "description" => $this->description,
-            "metadata" => [
-                "mobile" => $this->mobile,
-                "email" => $this->email,
-                "referrer_id" => $this->referrer_id,
+            'merchant_id'  => $this->merchantId,
+            'amount'       => $this->amount,
+            'callback_url' => $this->callback_url,
+            'description'  => $this->description,
+            'metadata'     => [
+                'mobile'      => $this->mobile,
+                'email'       => $this->email,
+                'referrer_id' => $this->referrer_id,
             ]
         ];
 
-        if ($this->currency) {
+        if ($this->currency !== null) {
             $data['currency'] = $this->currency;
         }
 
-        if ($this->wages) {
+        if ($this->wages !== null) {
             $data['wages'] = $this->wages;
         }
 
-        if ($this->cardPan) {
+        if ($this->cardPan !== null) {
             $data['metadata']['card_pan'] = $this->cardPan;
         }
 
