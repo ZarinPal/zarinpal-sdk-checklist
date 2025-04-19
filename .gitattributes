@@ -1,4 +1,5 @@
-docs/* export-ignore
-examples/* export-ignore
-composer.lock export-ignore
-README.md export-ignore
+# Ignore directories and files from export
+/docs/ export-ignore
+/examples/ export-ignore
+/composer.lock export-ignore
+/README.md export-ignore
